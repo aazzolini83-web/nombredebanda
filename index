@@ -4,87 +4,746 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0710">
-  <title>Band Name Battle</title>
+  <title>Band Name Battle — Blind Tinder &amp; Ranking</title>
   <style>
-    :root{--bg:#09070d;--panel:#15101d;--panel2:#20172d;--text:#f8f5ff;--muted:#aaa0b7;--pink:#ff3d81;--violet:#9b5cff;--cyan:#38def5;--green:#50e3a4;--line:#342743;--danger:#ff6577;--radius:20px}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(circle at 20% -10%,#3a1244 0,transparent 35%),radial-gradient(circle at 90% 0,#132e48 0,transparent 30%),var(--bg)}
-    button,input{font:inherit}.wrap{width:min(980px,calc(100% - 28px));margin:auto;padding:28px 0 70px}.hero{text-align:center;padding:28px 10px 22px}.eyebrow{letter-spacing:.28em;color:var(--cyan);font-weight:900;font-size:.75rem}.hero h1{font-size:clamp(2.3rem,8vw,5rem);line-height:.9;margin:12px 0;background:linear-gradient(90deg,#fff,var(--pink),var(--violet),var(--cyan));-webkit-background-clip:text;color:transparent;text-transform:uppercase}.hero p{color:var(--muted);margin:12px auto;max-width:650px}.card{background:linear-gradient(145deg,rgba(32,23,45,.95),rgba(18,13,26,.96));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 22px 60px #0008;margin:16px 0}.hidden{display:none!important}.title{font-size:1.18rem;font-weight:900;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 18px}.people{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.btn{border:0;border-radius:14px;padding:14px 18px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--violet));cursor:pointer;transition:.18s;box-shadow:0 8px 24px #9b5cff30}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.secondary{background:#2a2035;box-shadow:none;border:1px solid #49385d}.btn.full{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.person{background:#1b1425;border:1px solid #3b2c4c}.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #49385d;background:#1b1425;color:#ddd1e9;padding:8px 12px;border-radius:999px;font-size:.88rem}.dot{width:9px;height:9px;background:var(--green);border-radius:50%;box-shadow:0 0 15px var(--green)}.author{margin:26px 0 10px;color:var(--cyan);font-size:.76rem;letter-spacing:.16em;font-weight:900}.proposal{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:17px 0;border-top:1px solid var(--line)}.proposal h3{margin:0 0 5px;font-size:1.05rem}.proposal small{color:var(--muted)}.score{display:flex;gap:6px}.score button{width:39px;height:39px;border-radius:11px;border:1px solid #4a365f;background:#1a1323;color:#b7abc4;font-weight:900;cursor:pointer}.score button.active{color:#fff;border-color:var(--pink);background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 18px #ff3d8145}.addbox{display:grid;grid-template-columns:1fr auto;gap:10px}.addbox input{min-width:0;border:1px solid #49385d;background:#100c16;color:white;border-radius:13px;padding:14px;outline:none}.addbox input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38def51b}.custom-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tag{display:flex;align-items:center;gap:8px;background:#241a30;border:1px solid #49385d;padding:8px 10px;border-radius:999px}.tag button{border:0;background:transparent;color:var(--danger);cursor:pointer;font-weight:900}.notice{border-left:4px solid var(--cyan);background:#10202a;color:#d8f9ff;padding:13px 15px;border-radius:10px;margin:16px 0}.status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.status div{text-align:center;padding:12px 5px;border-radius:12px;background:#181120;border:1px solid var(--line);font-size:.82rem}.status .done{border-color:#277f62;color:#86f5ca;background:#10241d}.ranking{counter-reset:rank;display:grid;gap:8px}.rank{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;padding:13px;border-radius:13px;background:#181120;border:1px solid var(--line)}.rank:before{counter-increment:rank;content:counter(rank);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#2c2039;font-weight:900}.rank.top{border-color:#9b5cff}.pts{font-weight:900;color:var(--cyan)}.foot{text-align:center;color:#746b80;font-size:.82rem;margin-top:30px}@media(max-width:650px){.wrap{width:min(100% - 18px,980px);padding-top:10px}.card{padding:16px}.people{grid-template-columns:1fr}.proposal{grid-template-columns:1fr}.score{display:grid;grid-template-columns:repeat(6,1fr)}.score button{width:100%}.status{grid-template-columns:repeat(2,1fr)}.addbox{grid-template-columns:1fr}.hero{padding-top:15px}}
+    :root{
+      --bg:#09070d;--panel:#15101d;--panel2:#20172d;--text:#f8f5ff;--muted:#aaa0b7;
+      --pink:#ff3d81;--violet:#9b5cff;--cyan:#38def5;--green:#50e3a4;
+      --line:#342743;--danger:#ff6577;--radius:20px
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;min-height:100vh;color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 20% -10%,#3a1244 0,transparent 35%),
+        radial-gradient(circle at 90% 0,#132e48 0,transparent 30%),
+        var(--bg)
+    }
+    button,input{font:inherit}
+    .wrap{width:min(980px,calc(100% - 28px));margin:auto;padding:28px 0 70px}
+    .hero{text-align:center;padding:24px 10px 18px}
+    .eyebrow{letter-spacing:.28em;color:var(--cyan);font-weight:900;font-size:.75rem}
+    .hero h1{
+      font-size:clamp(2.2rem,8vw,4.8rem);line-height:.92;margin:12px 0;
+      background:linear-gradient(90deg,#fff,var(--pink),var(--violet),var(--cyan));
+      -webkit-background-clip:text;color:transparent;text-transform:uppercase
+    }
+    .hero p{color:var(--muted);margin:10px auto;max-width:660px}
+    .card{
+      background:linear-gradient(145deg,rgba(32,23,45,.95),rgba(18,13,26,.96));
+      border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+      box-shadow:0 22px 60px #0008;margin:16px 0
+    }
+    .hidden{display:none!important}
+    .title{font-size:1.18rem;font-weight:900;margin:0 0 6px}
+    .sub{color:var(--muted);margin:0 0 16px;font-size:.94rem}
+    .people{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .btn{
+      border:0;border-radius:14px;padding:13px 18px;font-weight:900;color:#fff;
+      background:linear-gradient(135deg,var(--pink),var(--violet));cursor:pointer;
+      transition:.18s;box-shadow:0 8px 24px #9b5cff30
+    }
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .btn.secondary{background:#2a2035;box-shadow:none;border:1px solid #49385d}
+    .btn.ghost{background:#181122;box-shadow:none;border:1px solid var(--line);color:var(--muted)}
+    .btn.accept{background:linear-gradient(135deg,#1d976c,#50e3a4);color:#071912;box-shadow:0 8px 20px #50e3a428}
+    .btn.reject{background:linear-gradient(135deg,#9e1b3c,#ff6577);box-shadow:0 8px 20px #ff657728}
+    .btn.full{width:100%}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .person{background:#1b1425;border:1px solid #3b2c4c}
+    .toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+    .tab{
+      padding:12px 10px;border-radius:13px;border:1px solid var(--line);
+      background:#181122;color:var(--muted);font-weight:800;cursor:pointer;text-align:center
+    }
+    .tab.active{
+      color:#fff;border-color:var(--cyan);
+      background:linear-gradient(145deg,#251936,#162433);
+      box-shadow:0 0 20px #38def51f
+    }
+    .badge-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .pill{
+      display:inline-flex;align-items:center;gap:7px;border:1px solid #49385d;
+      background:#1b1425;color:#e3d7ef;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:700
+    }
+    .pill.ok{border-color:#2b8a68;color:#8cf7cd;background:#0f241d}
+    .pill.no{border-color:#8a3344;color:#ff9ba8;background:#261016}
+    .tinder-stage{
+      position:relative;min-height:280px;display:grid;place-items:center;
+      padding:10px 0 6px;user-select:none
+    }
+    .tinder-card{
+      width:min(560px,100%);background:linear-gradient(160deg,#261a38,#140e1f);
+      border:1px solid #563e72;border-radius:24px;padding:26px 22px;
+      box-shadow:0 24px 60px #0009;text-align:center;
+      transition:transform .22s ease,opacity .22s ease,border-color .2s ease
+    }
+    .tinder-card.accepted{border-color:var(--green)}
+    .tinder-card.rejected{border-color:var(--danger)}
+    .anon-tag{
+      display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--cyan);font-weight:900;margin-bottom:10px
+    }
+    .band-name{font-size:clamp(1.55rem,4.5vw,2.35rem);font-weight:900;margin:0 0 18px;line-height:1.12}
+    .decision-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .score-label{font-size:.8rem;color:var(--muted);margin-bottom:8px;font-weight:700}
+    .score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .score button{
+      height:46px;border-radius:12px;border:1px solid #4a365f;
+      background:#1a1323;color:#cfc3dc;font-weight:900;cursor:pointer;transition:.14s
+    }
+    .score button:hover{border-color:var(--cyan);color:#fff}
+    .score button.active{
+      color:#fff;border-color:var(--pink);
+      background:linear-gradient(135deg,var(--pink),var(--violet));
+      box-shadow:0 0 18px #ff3d8150
+    }
+    .deck-nav{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      margin-top:16px;flex-wrap:wrap
+    }
+    .accept-row{
+      display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;
+      padding:15px 0;border-top:1px solid var(--line)
+    }
+    .accept-row:first-child{border-top:0;padding-top:4px}
+    .accept-row h3{margin:0 0 4px;font-size:1.05rem}
+    .mini-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .mini-btn{
+      border:1px solid #49385d;background:#1c1428;color:#dfd4ec;
+      border-radius:11px;padding:8px 12px;font-weight:800;font-size:.84rem;cursor:pointer
+    }
+    .mini-btn.is-yes{background:#123326;border-color:var(--green);color:#8cf7cd}
+    .mini-btn.is-no{background:#33121b;border-color:var(--danger);color:#ff9ba8}
+    .addbox{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .addbox input{
+      min-width:0;border:1px solid #49385d;background:#100c16;color:#fff;
+      border-radius:13px;padding:14px;outline:none
+    }
+    .addbox input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #38def51b}
+    .custom-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .tag{
+      display:flex;align-items:center;gap:8px;background:#241a30;
+      border:1px solid #49385d;padding:7px 12px;border-radius:999px;font-size:.88rem
+    }
+    .tag button{border:0;background:transparent;color:var(--danger);cursor:pointer;font-weight:900}
+    .notice{
+      border-left:4px solid var(--cyan);background:#10202a;color:#d8f9ff;
+      padding:13px 15px;border-radius:10px;margin:14px 0;font-size:.92rem
+    }
+    .status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .status div{
+      text-align:center;padding:12px 6px;border-radius:12px;
+      background:#181120;border:1px solid var(--line);font-size:.84rem
+    }
+    .status .done{border-color:#277f62;color:#86f5ca;background:#10241d}
+    .ranking{counter-reset:rank;display:grid;gap:8px}
+    .rank{
+      display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:12px;
+      padding:13px;border-radius:13px;background:#181120;border:1px solid var(--line)
+    }
+    .rank:before{
+      counter-increment:rank;content:counter(rank);display:grid;place-items:center;
+      width:32px;height:32px;border-radius:50%;background:#2c2039;font-weight:900
+    }
+    .rank.top{border-color:#9b5cff;background:linear-gradient(90deg,rgba(155,92,255,.14),rgba(24,17,32,.95))}
+    .rank.eliminated{opacity:.55}
+    .pts{font-weight:900;color:var(--cyan);text-align:right}
+    .pts small{display:block;color:var(--muted);font-weight:700;font-size:.76rem}
+    .foot{text-align:center;color:#746b80;font-size:.82rem;margin-top:30px}
+    @media(max-width:700px){
+      .wrap{width:min(100% - 18px,980px);padding-top:10px}
+      .card{padding:16px}
+      .people,.tabs,.decision-bar,.addbox{grid-template-columns:1fr}
+      .accept-row{grid-template-columns:1fr}
+      .status{grid-template-columns:repeat(2,1fr)}
+    }
   </style>
 </head>
 <body>
 <main class="wrap">
   <header class="hero">
-    <div class="eyebrow">QUE EMPIECE EL RUIDO</div>
+    <div class="eyebrow">BLIND TINDER · PUNTUACIÓN 1 A 5 · TOP 8</div>
     <h1>Band Name<br>Battle</h1>
-    <p>Primero puntuamos todas las propuestas. Después, las ocho mejores entran en la batalla final.</p>
+    <p>Lista nueva desde cero y de forma anónima. Añade nombres nuevos, acepta o rechaza, puntúa del 1 al 5 en modo carta y mira la clasificación automática del Top 8.</p>
   </header>
 
   <section id="screen-home" class="card">
     <h2 class="title">¿Quién eres?</h2>
-    <p class="sub">Selecciona tu nombre para comenzar. No hay PIN ni registro.</p>
+    <p class="sub">Elige tu nombre. Las propuestas son anónimas y no aparecen las tuyas propias para votar.</p>
     <div class="people" id="people"></div>
-    <div class="notice"><strong>Modo de prueba:</strong> esta primera versión guarda la votación en este dispositivo. Tras comprobar el diseño la conectaremos al almacenamiento compartido de Netlify para votar desde distintas casas.</div>
+    <div id="syncNotice" class="notice"></div>
   </section>
 
   <section id="screen-vote" class="hidden">
     <div class="card toolbar">
-      <div><div class="title" id="welcome"></div><div class="sub" style="margin:2px 0 0">Puntúa de 0 a 5. No puedes votar tus propias propuestas.</div></div>
-      <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
+      <div>
+        <div class="title" id="welcome"></div>
+        <div class="sub" style="margin:2px 0 0">Autoría oculta · Puntuación directa de 1 a 5 · Clasificación automática</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" onclick="showRankingPreview()">Ver ranking</button>
+        <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
+      </div>
     </div>
 
     <section class="card">
-      <h2 class="title">¿Quieres añadir otro nombre?</h2>
-      <p class="sub">Añádelo antes de enviar. Quedará como propuesta tuya y entrará en la puntuación para los demás.</p>
-      <div class="addbox"><input id="newName" maxlength="45" placeholder="Escribe un nombre de banda"><button class="btn" onclick="addName()">Añadir propuesta</button></div>
+      <h2 class="title">Cargar nombres nuevos (anónimos)</h2>
+      <p class="sub">Tus nombres aparecen aquí abajo para gestionarlos; el resto del grupo los verá en su mazo de forma anónima.</p>
+      <div class="addbox">
+        <input id="newName" maxlength="45" placeholder="Escribe un nuevo nombre de banda...">
+        <button class="btn" onclick="addName()">Añadir nombre</button>
+      </div>
       <div id="customList" class="custom-list"></div>
     </section>
 
-    <section class="card">
-      <h2 class="title">Batida de puntos</h2>
-      <p class="sub"><span id="progress">0</span> propuestas puntuadas</p>
-      <div id="proposalList"></div>
-      <button id="submitVote" class="btn full" onclick="submitVote()" disabled>Enviar mis votos 🤘</button>
+    <div class="tabs" role="tablist">
+      <button id="tab-tinder" class="tab active" onclick="switchMode('tinder')">🃏 Modo Tinder (Puntuar)</button>
+      <button id="tab-accept" class="tab" onclick="switchMode('accept')">✅ Aceptar / Rechazar</button>
+      <button id="tab-live" class="tab" onclick="switchMode('live')">🏆 Clasificación Auto</button>
+    </div>
+
+    <!-- MODO TINDER -->
+    <section id="mode-tinder" class="card">
+      <div class="toolbar">
+        <div>
+          <h2 class="title">Tinder de nombres</h2>
+          <p class="sub" style="margin:0">Puntúa directo de 1 a 5 para pasar a la siguiente carta (o usa teclas 1-5 y ←/→).</p>
+        </div>
+        <div class="pill" id="deckCounter">0 cartas</div>
+      </div>
+
+      <div class="badge-row" style="margin-top:12px">
+        <span class="pill" id="pillScored">Puntuados: 0/0</span>
+        <span class="pill ok" id="pillAccepted">Aceptados: 0</span>
+        <span class="pill no" id="pillRejected">Rechazados: 0</span>
+        <label class="pill" style="cursor:pointer">
+          <input type="checkbox" id="skipRejected" onchange="renderTinder()" style="margin:0">
+          Ocultar rechazados en mazo
+        </label>
+      </div>
+
+      <div class="tinder-stage" id="tinderStage"></div>
+
+      <div class="deck-nav">
+        <button class="btn secondary" onclick="prevCard()">← Anterior</button>
+        <button class="btn" id="submitVote" onclick="submitVote()" disabled>Guardar mi ronda 🤘</button>
+        <button class="btn secondary" onclick="nextCard()">Siguiente →</button>
+      </div>
+    </section>
+
+    <!-- MODULO ACEPTAR / RECHAZAR -->
+    <section id="mode-accept" class="card hidden">
+      <div class="toolbar">
+        <div>
+          <h2 class="title">Módulo de aceptar o rechazar</h2>
+          <p class="sub" style="margin:0">Decisión rápida por nombre (solo nombres propuestos por los demás).</p>
+        </div>
+        <div class="mini-actions">
+          <button class="mini-btn" id="filter-all" onclick="setFilter('all')">Todos</button>
+          <button class="mini-btn" id="filter-pending" onclick="setFilter('pending')">Pendientes</button>
+          <button class="mini-btn" id="filter-accepted" onclick="setFilter('accepted')">Aceptados</button>
+          <button class="mini-btn" id="filter-rejected" onclick="setFilter('rejected')">Rechazados</button>
+        </div>
+      </div>
+      <div id="acceptList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- CLASIFICACION AUTOMATICA EN VIVO -->
+    <section id="mode-live" class="card hidden">
+      <h2 class="title">Clasificación automática</h2>
+      <p class="sub">Ordenada automáticamente por puntuación acumulada (1 a 5). Los 8 primeros entran en la batalla final.</p>
+      <div id="liveRanking" class="ranking"></div>
     </section>
   </section>
 
   <section id="screen-done" class="card hidden">
-    <h2 class="title">🤘 Votación completada</h2>
-    <p class="sub">Tu votación se ha guardado en este dispositivo.</p>
+    <h2 class="title">🤘 Ronda guardada</h2>
+    <p class="sub">Tus decisiones y puntuaciones anónimas están registradas.</p>
     <div id="status" class="status"></div>
     <div id="waiting" class="notice"></div>
-    <div id="rankingBox" class="hidden"><h3>Clasificación provisional</h3><div id="ranking" class="ranking"></div></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" onclick="goHome()">Volver al inicio</button><button class="btn secondary" onclick="resetDemo()">Reiniciar prueba</button></div>
+    <div id="rankingBox">
+      <h3>Clasificación automática (Top 8 destacado)</h3>
+      <div id="ranking" class="ranking"></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <button class="btn" onclick="backToVoting()">Seguir revisando</button>
+      <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
+      <button class="btn ghost" onclick="resetDemo()">Reiniciar prueba</button>
+    </div>
   </section>
-  <div class="foot">Hecho para encontrar un nombre que suene tan bien como la banda.</div>
+
+  <div class="foot">Propuestas anónimas · Puntuación 1 a 5 · Clasificación automática</div>
 </main>
+
 <script>
-const PEOPLE=['Alberto','Facundo','Pedro','Daniel'];
-const BASE=[
- {id:'a1',author:'Alberto',name:'Nadie Importa'},{id:'a2',author:'Alberto',name:'The RON Brothers'},{id:'a3',author:'Alberto',name:'Buenos Intentos'},{id:'a4',author:'Alberto',name:'Cero Expectativas'},
- {id:'f1',author:'Facundo',name:'Mentes Colectivas'},{id:'f2',author:'Facundo',name:'Prisma Sonoro'},{id:'f3',author:'Facundo',name:'Espejo de Neón'},{id:'f4',author:'Facundo',name:'Vértice Psicodélico'},
- {id:'p1',author:'Pedro',name:'Placer Digital'},{id:'p2',author:'Pedro',name:'Primo Delirium / Primer Delirio'},{id:'p3',author:'Pedro',name:'Turismo Nocturno'},{id:'p4',author:'Pedro',name:'Pasos Antes Del Fin / Plan A, Dar Fuego'},
- {id:'d1',author:'Daniel',name:'Macuto'},{id:'d2',author:'Daniel',name:'Los Dictadores'},{id:'d3',author:'Daniel',name:'Shangai'},{id:'d4',author:'Daniel',name:'Wihi Wani / Napëpë'}
-];
-let current=null, scores={};
-const load=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const custom=()=>load('bnb_custom',[]); const votes=()=>load('bnb_votes',{}); const all=()=>[...BASE,...custom()];
-function show(id){['screen-home','screen-vote','screen-done'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));scrollTo({top:0,behavior:'smooth'})}
-function init(){document.getElementById('people').innerHTML=PEOPLE.map(p=>`<button class="btn person" onclick="start('${p}')">${p.toUpperCase()}</button>`).join('')}
-function start(p){current=p;scores={...(votes()[p]?.scores||{})};document.getElementById('welcome').textContent=`Hola, ${p}`;renderCustom();renderProposals();show('screen-vote')}
-function goHome(){current=null;scores={};show('screen-home')}
-function addName(){const el=document.getElementById('newName');const name=el.value.trim();if(!name)return;if(all().some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert('Ese nombre ya está en la lista.');const list=custom();list.push({id:'x'+Date.now(),author:current,name});save('bnb_custom',list);el.value='';renderCustom();renderProposals()}
-function removeName(id){const list=custom().filter(x=>x.id!==id);save('bnb_custom',list);renderCustom();renderProposals()}
-function renderCustom(){const mine=custom().filter(x=>x.author===current);document.getElementById('customList').innerHTML=mine.length?mine.map(x=>`<span class="tag">${esc(x.name)} <button title="Eliminar" onclick="removeName('${x.id}')">×</button></span>`).join(''):'<span class="sub">Todavía no has añadido propuestas.</span>'}
-function renderProposals(){const list=all().filter(x=>x.author!==current);const grouped=PEOPLE.filter(a=>a!==current).map(a=>({a,items:list.filter(x=>x.author===a)}));document.getElementById('proposalList').innerHTML=grouped.map(g=>`<div class="author">PROPUESTAS DE ${g.a.toUpperCase()}</div>${g.items.map(x=>`<article class="proposal"><div><h3>${esc(x.name)}</h3><small>Propuesta de ${x.author}</small></div><div class="score" aria-label="Puntuación de ${esc(x.name)}">${[0,1,2,3,4,5].map(n=>`<button class="${scores[x.id]===n?'active':''}" onclick="setScore('${x.id}',${n})">${n}</button>`).join('')}</div></article>`).join('')}`).join('');updateProgress()}
-function setScore(id,n){scores[id]=n;renderProposals()}
-function updateProgress(){const needed=all().filter(x=>x.author!==current).length;const done=Object.keys(scores).filter(id=>all().some(x=>x.id===id&&x.author!==current)).length;document.getElementById('progress').textContent=`${done} de ${needed}`;document.getElementById('submitVote').disabled=done!==needed}
-function submitVote(){const v=votes();v[current]={scores,at:new Date().toISOString()};save('bnb_votes',v);renderDone();show('screen-done')}
-function renderDone(){const v=votes();document.getElementById('status').innerHTML=PEOPLE.map(p=>`<div class="${v[p]?'done':''}">${p}<br>${v[p]?'✅':'⏳'}</div>`).join('');const count=PEOPLE.filter(p=>v[p]).length;document.getElementById('waiting').innerHTML=count===4?'<strong>¡Todos han votado!</strong> Ya se puede formar el TOP 8.':'Esperando al resto: <strong>'+count+' de 4</strong> votaciones completadas.'; if(count===4)renderRanking();else document.getElementById('rankingBox').classList.add('hidden')}
-function renderRanking(){const totals={};all().forEach(x=>totals[x.id]=0);Object.values(votes()).forEach(v=>Object.entries(v.scores).forEach(([id,n])=>{if(id in totals)totals[id]+=Number(n)}));const rows=all().map(x=>({...x,pts:totals[x.id]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));document.getElementById('ranking').innerHTML=rows.map((x,i)=>`<div class="rank ${i<8?'top':''}"><div><strong>${esc(x.name)}</strong><br><small>${x.author}${i<8?' · Clasificado':''}</small></div><div class="pts">${x.pts} pts</div></div>`).join('');document.getElementById('rankingBox').classList.remove('hidden')}
-function resetDemo(){if(confirm('¿Borrar todos los votos y nombres añadidos de este dispositivo?')){localStorage.removeItem('bnb_votes');localStorage.removeItem('bnb_custom');goHome()}}
-function esc(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-document.getElementById('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addName()});init();
+const API_ENDPOINT = '/.netlify/functions/battle';
+const PEOPLE = ['Alberto', 'Facundo', 'Pedro', 'Daniel'];
+const BASE = [];
+
+let current = null;
+let deckIndex = 0;
+let filterMode = 'all';
+let scores = {};
+let decisions = {};
+let cloudEnabled = false;
+let dragStartX = null;
+
+const loadLocal = (k, d) => {
+  try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); }
+  catch { return d; }
+};
+const saveLocal = (k, v) => {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+};
+
+let stateCache = {
+  custom: loadLocal('bnb_v3_custom', []),
+  votes: loadLocal('bnb_v3_votes', {})
+};
+
+function syncLocalCache() {
+  saveLocal('bnb_v3_custom', stateCache.custom);
+  saveLocal('bnb_v3_votes', stateCache.votes);
+}
+
+async function fetchRemoteState() {
+  try {
+    const res = await fetch(API_ENDPOINT, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error('No function');
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      stateCache = {
+        custom: Array.isArray(data.custom) ? data.custom : stateCache.custom,
+        votes: data.votes && typeof data.votes === 'object' ? data.votes : stateCache.votes
+      };
+      syncLocalCache();
+      cloudEnabled = true;
+    }
+  } catch {
+    cloudEnabled = false;
+  }
+  renderSyncNotice();
+}
+
+async function pushAction(payload) {
+  if (!cloudEnabled) return;
+  try {
+    const res = await fetch(API_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      if (updated && typeof updated === 'object') {
+        if (Array.isArray(updated.custom)) stateCache.custom = updated.custom;
+        if (updated.votes && typeof updated.votes === 'object') stateCache.votes = updated.votes;
+        syncLocalCache();
+      }
+    }
+  } catch {}
+}
+
+function renderSyncNotice() {
+  const el = document.getElementById('syncNotice');
+  if (!el) return;
+  el.innerHTML = cloudEnabled
+    ? '<strong>Conectado a Netlify Functions:</strong> los nombres nuevos, aceptaciones/rechazos y puntuaciones (1 a 5) se sincronizan entre los 4.'
+    : '<strong>Nota en local:</strong> los nombres que tú añades salen debajo de la caja para gestionarlos, pero en el Tinder solo aparecen los nombres propuestos por los otros 3.';
+}
+
+const customListData = () => stateCache.custom || [];
+const votesData = () => stateCache.votes || {};
+const allItems = () => [...BASE, ...customListData()];
+const poolForCurrent = () => allItems().filter(x => x.author !== current);
+
+function show(id) {
+  ['screen-home', 'screen-vote', 'screen-done'].forEach(x =>
+    document.getElementById(x).classList.toggle('hidden', x !== id)
+  );
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function init() {
+  document.getElementById('people').innerHTML = PEOPLE
+    .map(p => `<button class="btn person" onclick="start('${p}')">${p.toUpperCase()}</button>`)
+    .join('');
+  renderSyncNotice();
+  fetchRemoteState();
+}
+
+function start(p) {
+  current = p;
+  const saved = votesData()[p] || {};
+  scores = {};
+  Object.entries(saved.scores || {}).forEach(([id, v]) => {
+    const num = Number(v);
+    if (num >= 1 && num <= 5) scores[id] = num;
+  });
+  decisions = { ...(saved.decisions || {}) };
+  deckIndex = 0;
+  filterMode = 'all';
+  document.getElementById('welcome').textContent = `Hola, ${p}`;
+  switchMode('tinder');
+  refreshAllViews();
+  show('screen-vote');
+}
+
+function goHome() {
+  current = null;
+  scores = {};
+  decisions = {};
+  show('screen-home');
+}
+
+function backToVoting() {
+  if (!current) return goHome();
+  refreshAllViews();
+  show('screen-vote');
+}
+
+function switchMode(mode) {
+  ['tinder', 'accept', 'live'].forEach(m => {
+    document.getElementById('mode-' + m).classList.toggle('hidden', m !== mode);
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+  });
+  if (mode === 'live') renderRankingList('liveRanking');
+}
+
+function showRankingPreview() {
+  switchMode('live');
+}
+
+function setFilter(f) {
+  filterMode = f;
+  renderAcceptList();
+}
+
+async function addName() {
+  const el = document.getElementById('newName');
+  const name = el.value.trim();
+  if (!name) return;
+  if (allItems().some(x => x.name.toLowerCase() === name.toLowerCase())) {
+    return alert('Ese nombre ya está en la lista.');
+  }
+  const item = { id: 'x' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), author: current, name };
+  stateCache.custom = [...customListData(), item];
+  syncLocalCache();
+  el.value = '';
+  refreshAllViews();
+  await pushAction({ action: 'add_custom', item });
+}
+
+async function removeName(id) {
+  stateCache.custom = customListData().filter(x => x.id !== id);
+  syncLocalCache();
+  refreshAllViews();
+  await pushAction({ action: 'remove_custom', id });
+}
+
+function renderCustom() {
+  const mine = customListData().filter(x => x.author === current);
+  document.getElementById('customList').innerHTML = mine.length
+    ? mine.map(x => `<span class="tag">${esc(x.name)} <button title="Eliminar" onclick="removeName('${x.id}')">×</button></span>`).join('')
+    : '<span class="sub" style="margin:0">Todavía no has añadido nombres nuevos.</span>';
+}
+
+function getDeck() {
+  const skipRej = document.getElementById('skipRejected')?.checked;
+  const list = poolForCurrent();
+  return skipRej ? list.filter(x => decisions[x.id] !== 'rejected') : list;
+}
+
+function renderTinder() {
+  const deck = getDeck();
+  const pool = poolForCurrent();
+  const scoredCount = pool.filter(x => typeof scores[x.id] === 'number' && scores[x.id] >= 1).length;
+  const accCount = pool.filter(x => decisions[x.id] === 'accepted').length;
+  const rejCount = pool.filter(x => decisions[x.id] === 'rejected').length;
+
+  document.getElementById('pillScored').textContent = `Puntuados: ${scoredCount}/${pool.length}`;
+  document.getElementById('pillAccepted').textContent = `Aceptados: ${accCount}`;
+  document.getElementById('pillRejected').textContent = `Rechazados: ${rejCount}`;
+  document.getElementById('submitVote').disabled = pool.length === 0 || scoredCount !== pool.length;
+
+  const stage = document.getElementById('tinderStage');
+  if (!pool.length) {
+    document.getElementById('deckCounter').textContent = '0 cartas';
+    stage.innerHTML = `<div class="tinder-card"><div class="anon-tag">SIN NOMBRES DE LOS DEMÁS</div><h3 class="band-name">Aún no hay nombres de otros compañeros</h3><p class="sub">Los nombres que tú añades aparecen arriba para gestionar los tuyos; aquí saldrán las propuestas de los demás cuando las carguen.</p></div>`;
+    return;
+  }
+
+  if (!deck.length) {
+    document.getElementById('deckCounter').textContent = '0 cartas';
+    stage.innerHTML = `<div class="tinder-card"><div class="anon-tag">MAZO VACÍO</div><h3 class="band-name">No hay cartas con este filtro</h3><p class="sub">Desmarca «Ocultar rechazados en mazo» o revisa la pestaña de Aceptar / Rechazar.</p></div>`;
+    return;
+  }
+
+  if (deckIndex >= deck.length) deckIndex = 0;
+  if (deckIndex < 0) deckIndex = deck.length - 1;
+  const item = deck[deckIndex];
+  const dec = decisions[item.id] || null;
+  const curScore = scores[item.id];
+
+  document.getElementById('deckCounter').textContent = `Carta ${deckIndex + 1} de ${deck.length}`;
+
+  stage.innerHTML = `
+    <article id="activeCard" class="tinder-card ${dec === 'accepted' ? 'accepted' : dec === 'rejected' ? 'rejected' : ''}">
+      <div class="anon-tag">PROPUESTA ANÓNIMA · ${dec === 'accepted' ? 'ACEPTADO ✅' : dec === 'rejected' ? 'RECHAZADO ❌' : 'SIN DECISIÓN'}</div>
+      <h3 class="band-name">${esc(item.name)}</h3>
+
+      <div class="decision-bar">
+        <button class="btn reject" onclick="setDecision('${item.id}', 'rejected', false)">✕ Rechazar</button>
+        <button class="btn accept" onclick="setDecision('${item.id}', 'accepted', false)">✓ Aceptar</button>
+      </div>
+
+      <div class="score-label">Puntuación directa de 1 a 5 (al pulsar avanza automáticamente):</div>
+      <div class="score" aria-label="Puntuación directa de 1 a 5 para ${esc(item.name)}">
+        ${[1, 2, 3, 4, 5].map(n => `
+          <button class="${curScore === n ? 'active' : ''}" onclick="rateAndAdvance('${item.id}', ${n})">${n}</button>
+        `).join('')}
+      </div>
+    </article>
+  `;
+
+  attachSwipe('activeCard', item.id);
+}
+
+function attachSwipe(elId, itemId) {
+  const card = document.getElementById(elId);
+  if (!card) return;
+  const onDown = e => {
+    dragStartX = e.touches ? e.touches[0].clientX : e.clientX;
+  };
+  const onMove = e => {
+    if (dragStartX === null) return;
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - dragStartX;
+    card.style.transform = `translateX(${x * 0.65}px) rotate(${x * 0.03}deg)`;
+  };
+  const onUp = e => {
+    if (dragStartX === null) return;
+    const endX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+    const dx = endX - dragStartX;
+    dragStartX = null;
+    card.style.transform = '';
+    if (dx > 85) setDecision(itemId, 'accepted', true);
+    else if (dx < -85) setDecision(itemId, 'rejected', true);
+  };
+  card.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp, { once: true });
+}
+
+function setDecision(id, status, advanceAfter) {
+  if (decisions[id] === status) {
+    delete decisions[id];
+  } else {
+    decisions[id] = status;
+  }
+  refreshAllViews();
+  if (advanceAfter) nextCard();
+}
+
+function rateAndAdvance(id, n) {
+  const num = Number(n);
+  if (num < 1 || num > 5) return;
+  scores[id] = num;
+  if (!decisions[id] && num >= 3) decisions[id] = 'accepted';
+  refreshAllViews();
+  setTimeout(() => nextCard(), 130);
+}
+
+function nextCard() {
+  const deck = getDeck();
+  if (!deck.length) return;
+  deckIndex = (deckIndex + 1) % deck.length;
+  renderTinder();
+}
+
+function prevCard() {
+  const deck = getDeck();
+  if (!deck.length) return;
+  deckIndex = (deckIndex - 1 + deck.length) % deck.length;
+  renderTinder();
+}
+
+function renderAcceptList() {
+  ['all', 'pending', 'accepted', 'rejected'].forEach(f => {
+    document.getElementById('filter-' + f)?.classList.toggle('is-yes', filterMode === f);
+  });
+
+  const pool = poolForCurrent().filter(x => {
+    const d = decisions[x.id];
+    if (filterMode === 'pending') return !d;
+    if (filterMode === 'accepted') return d === 'accepted';
+    if (filterMode === 'rejected') return d === 'rejected';
+    return true;
+  });
+
+  const container = document.getElementById('acceptList');
+  if (!pool.length) {
+    container.innerHTML = '<p class="sub">No hay nombres en este filtro todavía.</p>';
+    return;
+  }
+
+  container.innerHTML = pool.map(x => {
+    const d = decisions[x.id];
+    const sc = typeof scores[x.id] === 'number' ? `Nota: ${scores[x.id]}/5` : 'Sin puntuar';
+    return `
+      <div class="accept-row">
+        <div>
+          <h3>${esc(x.name)}</h3>
+          <small style="color:var(--muted)">Anónimo · ${sc}</small>
+        </div>
+        <div class="mini-actions">
+          <button class="mini-btn ${d === 'accepted' ? 'is-yes' : ''}" onclick="setDecision('${x.id}','accepted',false)">✓ Aceptar</button>
+          <button class="mini-btn ${d === 'rejected' ? 'is-no' : ''}" onclick="setDecision('${x.id}','rejected',false)">✕ Rechazar</button>
+        </div>
+        <div class="pill ${d === 'accepted' ? 'ok' : d === 'rejected' ? 'no' : ''}">
+          ${d === 'accepted' ? 'Aceptado' : d === 'rejected' ? 'Rechazado' : 'Pendiente'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function computeClassification() {
+  const items = allItems();
+  const totals = {};
+  const acceptedCount = {};
+  const rejectedCount = {};
+  items.forEach(x => {
+    totals[x.id] = 0;
+    acceptedCount[x.id] = 0;
+    rejectedCount[x.id] = 0;
+  });
+
+  Object.values(votesData()).forEach(v => {
+    Object.entries(v.scores || {}).forEach(([id, n]) => {
+      const val = Number(n);
+      if (id in totals && val >= 1 && val <= 5) totals[id] += val;
+    });
+    Object.entries(v.decisions || {}).forEach(([id, st]) => {
+      if (st === 'accepted' && id in acceptedCount) acceptedCount[id] += 1;
+      if (st === 'rejected' && id in rejectedCount) rejectedCount[id] += 1;
+    });
+  });
+
+  if (current) {
+    Object.entries(scores).forEach(([id, n]) => {
+      const val = Number(n);
+      if (id in totals && val >= 1 && val <= 5) totals[id] += val;
+    });
+    Object.entries(decisions).forEach(([id, st]) => {
+      if (st === 'accepted' && id in acceptedCount) acceptedCount[id] += 1;
+      if (st === 'rejected' && id in rejectedCount) rejectedCount[id] += 1;
+    });
+  }
+
+  return items
+    .map(x => ({
+      id: x.id,
+      name: x.name,
+      pts: totals[x.id],
+      acc: acceptedCount[x.id],
+      rej: rejectedCount[x.id]
+    }))
+    .sort((a, b) => b.pts - a.pts || b.acc - a.acc || a.name.localeCompare(b.name));
+}
+
+function renderRankingList(targetId) {
+  const rows = computeClassification();
+  const el = document.getElementById(targetId);
+  if (!rows.length) {
+    el.innerHTML = '<p class="sub">Aún no hay nombres cargados en la clasificación.</p>';
+    return;
+  }
+  el.innerHTML = rows.map((x, i) => {
+    const isTop8 = i < 8;
+    const isElim = x.rej >= 3 && !isTop8;
+    return `
+      <div class="rank ${isTop8 ? 'top' : ''} ${isElim ? 'eliminated' : ''}">
+        <div>
+          <strong>${esc(x.name)}</strong><br>
+          <small style="color:var(--muted)">Propuesta anónima · ✓ ${x.acc} · ✕ ${x.rej}${isTop8 ? ' · TOP 8 CLASIFICADO' : ''}</small>
+        </div>
+        <div class="pts">${x.pts} pts<small>${isTop8 ? 'Finalista' : 'Reserva'}</small></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function refreshAllViews() {
+  renderCustom();
+  renderTinder();
+  renderAcceptList();
+  renderRankingList('liveRanking');
+}
+
+async function submitVote() {
+  const cleanScores = {};
+  Object.entries(scores).forEach(([id, v]) => {
+    const num = Number(v);
+    if (num >= 1 && num <= 5) cleanScores[id] = num;
+  });
+  const entry = { scores: cleanScores, decisions: { ...decisions }, at: new Date().toISOString() };
+  stateCache.votes = { ...votesData(), [current]: entry };
+  syncLocalCache();
+  await pushAction({ action: 'save_vote', person: current, entry });
+  renderDone();
+  show('screen-done');
+}
+
+function renderDone() {
+  const v = votesData();
+  document.getElementById('status').innerHTML = PEOPLE
+    .map(p => `<div class="${v[p] ? 'done' : ''}">${p}<br>${v[p] ? '✅ Listo' : '⏳ Pendiente'}</div>`)
+    .join('');
+  const count = PEOPLE.filter(p => v[p]).length;
+  document.getElementById('waiting').innerHTML = count === 4
+    ? '<strong>¡Los 4 han completado su ronda!</strong> Clasificación automática del Top 8 lista.'
+    : `Votaciones guardadas: <strong>${count} de 4</strong>. La clasificación automática ya ordena los puntos acumulados.`;
+  renderRankingList('ranking');
+}
+
+async function resetDemo() {
+  if (!confirm('¿Reiniciar todos los votos, decisiones y nombres añadidos?')) return;
+  stateCache = { custom: [], votes: {} };
+  syncLocalCache();
+  await pushAction({ action: 'reset' });
+  goHome();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>'"]/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[c]));
+}
+
+document.addEventListener('keydown', e => {
+  if (!current || document.getElementById('screen-vote').classList.contains('hidden')) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const deck = getDeck();
+  const item = deck[deckIndex];
+  if (!item) return;
+  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+    rateAndAdvance(item.id, Number(e.key));
+  } else if (e.key === 'ArrowRight') {
+    nextCard();
+  } else if (e.key === 'ArrowLeft') {
+    prevCard();
+  }
+});
+
+document.getElementById('newName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addName();
+});
+
+init();
 </script>
 </body>
 </html>

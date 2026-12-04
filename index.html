@@ -134,6 +134,11 @@
       border-left:4px solid var(--cyan);background:#10202a;color:#d8f9ff;
       padding:13px 15px;border-radius:10px;margin:14px 0;font-size:.92rem
     }
+    .locked-box{
+      text-align:center;padding:28px 18px;border-radius:18px;
+      background:#161020;border:1px dashed #4a365f
+    }
+    .locked-icon{font-size:2rem;margin-bottom:8px}
     .status{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .status div{
       text-align:center;padding:12px 6px;border-radius:12px;
@@ -168,7 +173,7 @@
   <header class="hero">
     <div class="eyebrow">BLIND TINDER · PUNTUACIÓN 1 A 5 · TOP 8</div>
     <h1>Band Name<br>Battle</h1>
-    <p>Lista nueva desde cero y de forma anónima. Añade nombres nuevos, acepta o rechaza, puntúa del 1 al 5 en modo carta y mira la clasificación automática del Top 8.</p>
+    <p>Lista nueva desde cero y de forma anónima. Añade nombres nuevos, acepta o rechaza, puntúa del 1 al 5 en modo carta y descubre el Top 8 cuando voten los 4.</p>
   </header>
 
   <section id="screen-home" class="card">
@@ -182,10 +187,10 @@
     <div class="card toolbar">
       <div>
         <div class="title" id="welcome"></div>
-        <div class="sub" style="margin:2px 0 0">Autoría oculta · Puntuación directa de 1 a 5 · Clasificación automática</div>
+        <div class="sub" style="margin:2px 0 0">Autoría oculta · Puntuación directa de 1 a 5 · Ranking oculto hasta que voten los 4</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn ghost" onclick="showRankingPreview()">Ver ranking</button>
+        <button class="btn ghost" onclick="showRankingPreview()">Ranking</button>
         <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
       </div>
     </div>
@@ -203,7 +208,7 @@
     <div class="tabs" role="tablist">
       <button id="tab-tinder" class="tab active" onclick="switchMode('tinder')">🃏 Modo Tinder (Puntuar)</button>
       <button id="tab-accept" class="tab" onclick="switchMode('accept')">✅ Aceptar / Rechazar</button>
-      <button id="tab-live" class="tab" onclick="switchMode('live')">🏆 Clasificación Auto</button>
+      <button id="tab-live" class="tab" onclick="switchMode('live')">🔒 Clasificación Final</button>
     </div>
 
     <!-- MODO TINDER -->
@@ -252,11 +257,10 @@
       <div id="acceptList" style="margin-top:14px"></div>
     </section>
 
-    <!-- CLASIFICACION AUTOMATICA EN VIVO -->
+    <!-- CLASIFICACION OCULTA HASTA QUE VOTEN LOS 4 -->
     <section id="mode-live" class="card hidden">
       <h2 class="title">Clasificación automática</h2>
-      <p class="sub">Ordenada automáticamente por puntuación acumulada (1 a 5). Los 8 primeros entran en la batalla final.</p>
-      <div id="liveRanking" class="ranking"></div>
+      <div id="liveRanking"></div>
     </section>
   </section>
 
@@ -265,7 +269,7 @@
     <p class="sub">Tus decisiones y puntuaciones anónimas están registradas.</p>
     <div id="status" class="status"></div>
     <div id="waiting" class="notice"></div>
-    <div id="rankingBox">
+    <div id="rankingBox" class="hidden">
       <h3>Clasificación automática (Top 8 destacado)</h3>
       <div id="ranking" class="ranking"></div>
     </div>
@@ -276,7 +280,7 @@
     </div>
   </section>
 
-  <div class="foot">Propuestas anónimas · Puntuación 1 a 5 · Clasificación automática</div>
+  <div class="foot">Propuestas anónimas · Puntuación 1 a 5 · Ranking oculto hasta completar los 4 votos</div>
 </main>
 
 <script>
@@ -352,14 +356,34 @@ function renderSyncNotice() {
   const el = document.getElementById('syncNotice');
   if (!el) return;
   el.innerHTML = cloudEnabled
-    ? '<strong>Conectado a Netlify Functions:</strong> los nombres nuevos, aceptaciones/rechazos y puntuaciones (1 a 5) se sincronizan entre los 4.'
-    : '<strong>Nota en local:</strong> los nombres que tú añades salen debajo de la caja para gestionarlos, pero en el Tinder solo aparecen los nombres propuestos por los otros 3.';
+    ? '<strong>Conectado a Netlify Functions:</strong> el ranking permanece oculto hasta que los 4 envíen su ronda.'
+    : '<strong>Nota en local:</strong> el ranking está bloqueado hasta que los 4 hayan guardado su votación.';
 }
 
 const customListData = () => stateCache.custom || [];
 const votesData = () => stateCache.votes || {};
 const allItems = () => [...BASE, ...customListData()];
 const poolForCurrent = () => allItems().filter(x => x.author !== current);
+
+function completedVotersCount() {
+  const v = votesData();
+  return PEOPLE.filter(p => v[p] && v[p].scores).length;
+}
+
+function allVotesCompleted() {
+  return completedVotersCount() === PEOPLE.length;
+}
+
+function missingVoters() {
+  const v = votesData();
+  return PEOPLE.filter(p => !(v[p] && v[p].scores));
+}
+
+function updateRankingTabLabel() {
+  const tabLive = document.getElementById('tab-live');
+  if (!tabLive) return;
+  tabLive.textContent = allVotesCompleted() ? '🏆 Clasificación Top 8' : '🔒 Clasificación Final';
+}
 
 function show(id) {
   ['screen-home', 'screen-vote', 'screen-done'].forEach(x =>
@@ -373,7 +397,8 @@ function init() {
     .map(p => `<button class="btn person" onclick="start('${p}')">${p.toUpperCase()}</button>`)
     .join('');
   renderSyncNotice();
-  fetchRemoteState();
+  updateRankingTabLabel();
+  fetchRemoteState().then(() => updateRankingTabLabel());
 }
 
 function start(p) {
@@ -633,17 +658,6 @@ function computeClassification() {
     });
   });
 
-  if (current) {
-    Object.entries(scores).forEach(([id, n]) => {
-      const val = Number(n);
-      if (id in totals && val >= 1 && val <= 5) totals[id] += val;
-    });
-    Object.entries(decisions).forEach(([id, st]) => {
-      if (st === 'accepted' && id in acceptedCount) acceptedCount[id] += 1;
-      if (st === 'rejected' && id in rejectedCount) rejectedCount[id] += 1;
-    });
-  }
-
   return items
     .map(x => ({
       id: x.id,
@@ -656,12 +670,31 @@ function computeClassification() {
 }
 
 function renderRankingList(targetId) {
-  const rows = computeClassification();
   const el = document.getElementById(targetId);
+  if (!el) return;
+
+  if (!allVotesCompleted()) {
+    const doneCount = completedVotersCount();
+    const pendingList = missingVoters().join(', ');
+    el.innerHTML = `
+      <div class="locked-box">
+        <div class="locked-icon">🔒</div>
+        <h3 class="title">Ranking oculto hasta completar todas las votaciones</h3>
+        <p class="sub" style="margin:6px auto 0;max-width:480px">
+          Votos guardados: <strong>${doneCount} de ${PEOPLE.length}</strong>.<br>
+          Faltan por enviar su ronda: <strong>${esc(pendingList)}</strong>.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const rows = computeClassification();
   if (!rows.length) {
     el.innerHTML = '<p class="sub">Aún no hay nombres cargados en la clasificación.</p>';
     return;
   }
+
   el.innerHTML = rows.map((x, i) => {
     const isTop8 = i < 8;
     const isElim = x.rej >= 3 && !isTop8;
@@ -678,6 +711,7 @@ function renderRankingList(targetId) {
 }
 
 function refreshAllViews() {
+  updateRankingTabLabel();
   renderCustom();
   renderTinder();
   renderAcceptList();
@@ -693,57 +727,11 @@ async function submitVote() {
   const entry = { scores: cleanScores, decisions: { ...decisions }, at: new Date().toISOString() };
   stateCache.votes = { ...votesData(), [current]: entry };
   syncLocalCache();
+  updateRankingTabLabel();
   await pushAction({ action: 'save_vote', person: current, entry });
   renderDone();
   show('screen-done');
 }
 
 function renderDone() {
-  const v = votesData();
-  document.getElementById('status').innerHTML = PEOPLE
-    .map(p => `<div class="${v[p] ? 'done' : ''}">${p}<br>${v[p] ? '✅ Listo' : '⏳ Pendiente'}</div>`)
-    .join('');
-  const count = PEOPLE.filter(p => v[p]).length;
-  document.getElementById('waiting').innerHTML = count === 4
-    ? '<strong>¡Los 4 han completado su ronda!</strong> Clasificación automática del Top 8 lista.'
-    : `Votaciones guardadas: <strong>${count} de 4</strong>. La clasificación automática ya ordena los puntos acumulados.`;
-  renderRankingList('ranking');
-}
-
-async function resetDemo() {
-  if (!confirm('¿Reiniciar todos los votos, decisiones y nombres añadidos?')) return;
-  stateCache = { custom: [], votes: {} };
-  syncLocalCache();
-  await pushAction({ action: 'reset' });
-  goHome();
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>'"]/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-  }[c]));
-}
-
-document.addEventListener('keydown', e => {
-  if (!current || document.getElementById('screen-vote').classList.contains('hidden')) return;
-  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-  const deck = getDeck();
-  const item = deck[deckIndex];
-  if (!item) return;
-  if (['1', '2', '3', '4', '5'].includes(e.key)) {
-    rateAndAdvance(item.id, Number(e.key));
-  } else if (e.key === 'ArrowRight') {
-    nextCard();
-  } else if (e.key === 'ArrowLeft') {
-    prevCard();
-  }
-});
-
-document.getElementById('newName').addEventListener('keydown', e => {
-  if (e.key === 'Enter') addName();
-});
-
-init();
-</script>
-</body>
-</html>
+  const v

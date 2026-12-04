@@ -734,4 +734,59 @@ async function submitVote() {
 }
 
 function renderDone() {
-  const v
+  const v = votesData();
+  document.getElementById('status').innerHTML = PEOPLE
+    .map(p => `<div class="${v[p] ? 'done' : ''}">${p}<br>${v[p] ? '✅ Listo' : '⏳ Pendiente'}</div>`)
+    .join('');
+
+  const count = completedVotersCount();
+  const pendingList = missingVoters().join(', ');
+
+  if (count === PEOPLE.length) {
+    document.getElementById('waiting').innerHTML = '<strong>¡Los 4 han completado su ronda!</strong> Ya se desbloquea la clasificación automática del Top 8.';
+    document.getElementById('rankingBox').classList.remove('hidden');
+    renderRankingList('ranking');
+  } else {
+    document.getElementById('waiting').innerHTML = `Esperando al resto: <strong>${count} de ${PEOPLE.length}</strong> votaciones completadas. El ranking sigue oculto hasta que vote <strong>${esc(pendingList)}</strong>.`;
+    document.getElementById('rankingBox').classList.add('hidden');
+  }
+}
+
+async function resetDemo() {
+  if (!confirm('¿Reiniciar todos los votos, decisiones y nombres añadidos?')) return;
+  stateCache = { custom: [], votes: {} };
+  syncLocalCache();
+  updateRankingTabLabel();
+  await pushAction({ action: 'reset' });
+  goHome();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>'"]/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  }[c]));
+}
+
+document.addEventListener('keydown', e => {
+  if (!current || document.getElementById('screen-vote').classList.contains('hidden')) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const deck = getDeck();
+  const item = deck[deckIndex];
+  if (!item) return;
+  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+    rateAndAdvance(item.id, Number(e.key));
+  } else if (e.key === 'ArrowRight') {
+    nextCard();
+  } else if (e.key === 'ArrowLeft') {
+    prevCard();
+  }
+});
+
+document.getElementById('newName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addName();
+});
+
+init();
+</script>
+</body>
+</html>

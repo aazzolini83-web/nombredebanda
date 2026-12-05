@@ -90,7 +90,7 @@
     .band-name{font-size:clamp(1.55rem,4.5vw,2.35rem);font-weight:900;margin:0 0 18px;line-height:1.12}
     .decision-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
     .score-label{font-size:.8rem;color:var(--muted);margin-bottom:8px;font-weight:700}
-    .score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .score{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .score button{
       height:46px;border-radius:12px;border:1px solid #4a365f;
       background:#1a1323;color:#cfc3dc;font-weight:900;cursor:pointer;transition:.14s
@@ -134,6 +134,7 @@
       border-left:4px solid var(--cyan);background:#10202a;color:#d8f9ff;
       padding:13px 15px;border-radius:10px;margin:14px 0;font-size:.92rem
     }
+    .notice.err{border-left-color:var(--danger);background:#281118;color:#ffc2ca}
     .locked-box{
       text-align:center;padding:28px 18px;border-radius:18px;
       background:#161020;border:1px dashed #4a365f
@@ -171,9 +172,9 @@
 <body>
 <main class="wrap">
   <header class="hero">
-    <div class="eyebrow">BLIND TINDER · PUNTUACIÓN 1 A 5 · TOP 8</div>
+    <div class="eyebrow">BLIND TINDER · PUNTUACIÓN 1 A 4 · TOP 8</div>
     <h1>Band Name<br>Battle</h1>
-    <p>Lista nueva desde cero y de forma anónima. Añade nombres nuevos, acepta o rechaza, puntúa del 1 al 5 en modo carta y descubre el Top 8 cuando voten los 4.</p>
+    <p>Lista anónima compartida vía Netlify Blobs. Añade nombres nuevos, acepta o rechaza, puntúa del 1 al 4 en modo carta y descubre el Top 8 cuando voten los 4.</p>
   </header>
 
   <section id="screen-home" class="card">
@@ -187,13 +188,15 @@
     <div class="card toolbar">
       <div>
         <div class="title" id="welcome"></div>
-        <div class="sub" style="margin:2px 0 0">Autoría oculta · Puntuación directa de 1 a 5 · Ranking oculto hasta que voten los 4</div>
+        <div class="sub" style="margin:2px 0 0">Autoría oculta · Puntos 1 a 4 (máx. 3 cuatros, mín. 3 valores distintos) · Ranking oculto hasta los 4 votos</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn ghost" onclick="showRankingPreview()">Ranking</button>
         <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
       </div>
     </div>
+
+    <div id="voteFeedback" class="notice err hidden"></div>
 
     <section class="card">
       <h2 class="title">Cargar nombres nuevos (anónimos)</h2>
@@ -216,7 +219,7 @@
       <div class="toolbar">
         <div>
           <h2 class="title">Tinder de nombres</h2>
-          <p class="sub" style="margin:0">Puntúa directo de 1 a 5 para pasar a la siguiente carta (o usa teclas 1-5 y ←/→).</p>
+          <p class="sub" style="margin:0">Puntúa directo de 1 a 4 para pasar a la siguiente carta (o usa teclas 1-4 y ←/→).</p>
         </div>
         <div class="pill" id="deckCounter">0 cartas</div>
       </div>
@@ -276,15 +279,15 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <button class="btn" onclick="backToVoting()">Seguir revisando</button>
       <button class="btn secondary" onclick="goHome()">Cambiar persona</button>
-      <button class="btn ghost" onclick="resetDemo()">Reiniciar prueba</button>
+      <button class="btn ghost" onclick="resetDemo()">Reiniciar todo</button>
     </div>
   </section>
 
-  <div class="foot">Propuestas anónimas · Puntuación 1 a 5 · Ranking oculto hasta completar los 4 votos</div>
+  <div class="foot">Propuestas anónimas · Puntuación 1 a 4 · Sincronizado con Netlify Blobs</div>
 </main>
 
 <script>
-const API_ENDPOINT = '/.netlify/functions/battle';
+const API_ENDPOINT = '/.netlify/functions/state';
 const PEOPLE = ['Alberto', 'Facundo', 'Pedro', 'Daniel'];
 const BASE = [];
 
@@ -305,59 +308,83 @@ const saveLocal = (k, v) => {
 };
 
 let stateCache = {
-  custom: loadLocal('bnb_v3_custom', []),
-  votes: loadLocal('bnb_v3_votes', {})
+  custom: loadLocal('bnb_state_custom', []),
+  votes: loadLocal('bnb_state_votes', {})
 };
 
 function syncLocalCache() {
-  saveLocal('bnb_v3_custom', stateCache.custom);
-  saveLocal('bnb_v3_votes', stateCache.votes);
+  saveLocal('bnb_state_custom', stateCache.custom);
+  saveLocal('bnb_state_votes', stateCache.votes);
+}
+
+function applyServerState(data) {
+  if (!data || typeof data !== 'object') return;
+  if (Array.isArray(data.custom)) stateCache.custom = data.custom;
+  if (data.votes && typeof data.votes === 'object') stateCache.votes = data.votes;
+  syncLocalCache();
+}
+
+function showError(msg) {
+  const el = document.getElementById('voteFeedback');
+  if (!el) return;
+  if (!msg) {
+    el.classList.add('hidden');
+    el.textContent = '';
+    return;
+  }
+  el.textContent = msg;
+  el.classList.remove('hidden');
 }
 
 async function fetchRemoteState() {
   try {
-    const res = await fetch(API_ENDPOINT, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) throw new Error('No function');
+    const res = await fetch(API_ENDPOINT, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    if (data && typeof data === 'object') {
-      stateCache = {
-        custom: Array.isArray(data.custom) ? data.custom : stateCache.custom,
-        votes: data.votes && typeof data.votes === 'object' ? data.votes : stateCache.votes
-      };
-      syncLocalCache();
-      cloudEnabled = true;
-    }
-  } catch {
+    applyServerState(data);
+    cloudEnabled = true;
+  } catch (err) {
     cloudEnabled = false;
   }
   renderSyncNotice();
+  updateRankingTabLabel();
 }
 
 async function pushAction(payload) {
-  if (!cloudEnabled) return;
+  showError('');
   try {
     const res = await fetch(API_ENDPOINT, {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
-    if (res.ok) {
-      const updated = await res.json();
-      if (updated && typeof updated === 'object') {
-        if (Array.isArray(updated.custom)) stateCache.custom = updated.custom;
-        if (updated.votes && typeof updated.votes === 'object') stateCache.votes = updated.votes;
-        syncLocalCache();
-      }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const errMsg = data?.error || ('Error del servidor (' + res.status + ')');
+      showError(errMsg);
+      return { ok: false, error: errMsg };
     }
-  } catch {}
+    applyServerState(data);
+    cloudEnabled = true;
+    renderSyncNotice();
+    return { ok: true, data };
+  } catch (err) {
+    cloudEnabled = false;
+    renderSyncNotice();
+    return { ok: false, error: 'Sin conexión con /.netlify/functions/state' };
+  }
 }
 
 function renderSyncNotice() {
   const el = document.getElementById('syncNotice');
   if (!el) return;
   el.innerHTML = cloudEnabled
-    ? '<strong>Conectado a Netlify Functions:</strong> el ranking permanece oculto hasta que los 4 envíen su ronda.'
-    : '<strong>Nota en local:</strong> el ranking está bloqueado hasta que los 4 hayan guardado su votación.';
+    ? '<strong>Conectado a /.netlify/functions/state (Netlify Blobs):</strong> los nombres, decisiones y votos se comparten entre los 4.'
+    : '<strong>Aviso:</strong> no se pudo conectar con <code>/.netlify/functions/state</code> (revisa si el archivo está en <code>netlify/functions/state.mjs</code> y desplegado en Netlify). Guardando en local como respaldo.';
 }
 
 const customListData = () => stateCache.custom || [];
@@ -392,22 +419,23 @@ function show(id) {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function init() {
+async function init() {
   document.getElementById('people').innerHTML = PEOPLE
     .map(p => `<button class="btn person" onclick="start('${p}')">${p.toUpperCase()}</button>`)
     .join('');
   renderSyncNotice();
-  updateRankingTabLabel();
-  fetchRemoteState().then(() => updateRankingTabLabel());
+  await fetchRemoteState();
 }
 
-function start(p) {
+async function start(p) {
+  showError('');
+  await fetchRemoteState();
   current = p;
   const saved = votesData()[p] || {};
   scores = {};
   Object.entries(saved.scores || {}).forEach(([id, v]) => {
     const num = Number(v);
-    if (num >= 1 && num <= 5) scores[id] = num;
+    if (Number.isInteger(num) && num >= 1 && num <= 4) scores[id] = num;
   });
   decisions = { ...(saved.decisions || {}) };
   deckIndex = 0;
@@ -419,6 +447,7 @@ function start(p) {
 }
 
 function goHome() {
+  showError('');
   current = null;
   scores = {};
   decisions = {};
@@ -427,6 +456,7 @@ function goHome() {
 
 function backToVoting() {
   if (!current) return goHome();
+  showError('');
   refreshAllViews();
   show('screen-vote');
 }
@@ -450,24 +480,30 @@ function setFilter(f) {
 
 async function addName() {
   const el = document.getElementById('newName');
-  const name = el.value.trim();
-  if (!name) return;
+  const name = el.value.trim().slice(0, 45);
+  if (!name || !current) return;
   if (allItems().some(x => x.name.toLowerCase() === name.toLowerCase())) {
     return alert('Ese nombre ya está en la lista.');
   }
-  const item = { id: 'x' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), author: current, name };
-  stateCache.custom = [...customListData(), item];
-  syncLocalCache();
+
+  const res = await pushAction({ action: 'addName', person: current, name });
+  if (!res.ok) {
+    const item = { id: 'x-' + current.toLowerCase() + '-' + Date.now(), author: current, name };
+    stateCache.custom = [...customListData(), item];
+    syncLocalCache();
+  }
   el.value = '';
   refreshAllViews();
-  await pushAction({ action: 'add_custom', item });
 }
 
 async function removeName(id) {
-  stateCache.custom = customListData().filter(x => x.id !== id);
-  syncLocalCache();
+  if (!current) return;
+  const res = await pushAction({ action: 'removeName', person: current, id });
+  if (!res.ok) {
+    stateCache.custom = customListData().filter(x => x.id !== id);
+    syncLocalCache();
+  }
   refreshAllViews();
-  await pushAction({ action: 'remove_custom', id });
 }
 
 function renderCustom() {
@@ -526,9 +562,9 @@ function renderTinder() {
         <button class="btn accept" onclick="setDecision('${item.id}', 'accepted', false)">✓ Aceptar</button>
       </div>
 
-      <div class="score-label">Puntuación directa de 1 a 5 (al pulsar avanza automáticamente):</div>
-      <div class="score" aria-label="Puntuación directa de 1 a 5 para ${esc(item.name)}">
-        ${[1, 2, 3, 4, 5].map(n => `
+      <div class="score-label">Puntuación directa de 1 a 4 (al pulsar avanza automáticamente):</div>
+      <div class="score" aria-label="Puntuación directa de 1 a 4 para ${esc(item.name)}">
+        ${[1, 2, 3, 4].map(n => `
           <button class="${curScore === n ? 'active' : ''}" onclick="rateAndAdvance('${item.id}', ${n})">${n}</button>
         `).join('')}
       </div>
@@ -575,7 +611,7 @@ function setDecision(id, status, advanceAfter) {
 
 function rateAndAdvance(id, n) {
   const num = Number(n);
-  if (num < 1 || num > 5) return;
+  if (!Number.isInteger(num) || num < 1 || num > 4) return;
   scores[id] = num;
   if (!decisions[id] && num >= 3) decisions[id] = 'accepted';
   refreshAllViews();
@@ -617,7 +653,7 @@ function renderAcceptList() {
 
   container.innerHTML = pool.map(x => {
     const d = decisions[x.id];
-    const sc = typeof scores[x.id] === 'number' ? `Nota: ${scores[x.id]}/5` : 'Sin puntuar';
+    const sc = typeof scores[x.id] === 'number' ? `Nota: ${scores[x.id]}/4` : 'Sin puntuar';
     return `
       <div class="accept-row">
         <div>
@@ -650,7 +686,7 @@ function computeClassification() {
   Object.values(votesData()).forEach(v => {
     Object.entries(v.scores || {}).forEach(([id, n]) => {
       const val = Number(n);
-      if (id in totals && val >= 1 && val <= 5) totals[id] += val;
+      if (id in totals && Number.isInteger(val) && val >= 1 && val <= 4) totals[id] += val;
     });
     Object.entries(v.decisions || {}).forEach(([id, st]) => {
       if (st === 'accepted' && id in acceptedCount) acceptedCount[id] += 1;
@@ -722,13 +758,22 @@ async function submitVote() {
   const cleanScores = {};
   Object.entries(scores).forEach(([id, v]) => {
     const num = Number(v);
-    if (num >= 1 && num <= 5) cleanScores[id] = num;
+    if (Number.isInteger(num) && num >= 1 && num <= 4) cleanScores[id] = num;
   });
-  const entry = { scores: cleanScores, decisions: { ...decisions }, at: new Date().toISOString() };
-  stateCache.votes = { ...votesData(), [current]: entry };
-  syncLocalCache();
-  updateRankingTabLabel();
-  await pushAction({ action: 'save_vote', person: current, entry });
+
+  const values = Object.values(cleanScores);
+  if (values.filter(v => v === 4).length > 3) {
+    showError('Máximo 3 propuestas con 4 puntos.');
+    return;
+  }
+  if (new Set(values).size < 3) {
+    showError('Debes utilizar al menos 3 puntuaciones diferentes (entre 1 y 4).');
+    return;
+  }
+
+  const res = await pushAction({ action: 'vote', person: current, scores: cleanScores });
+  if (!res.ok) return;
+
   renderDone();
   show('screen-done');
 }
@@ -753,11 +798,13 @@ function renderDone() {
 }
 
 async function resetDemo() {
-  if (!confirm('¿Reiniciar todos los votos, decisiones y nombres añadidos?')) return;
-  stateCache = { custom: [], votes: {} };
-  syncLocalCache();
+  if (!confirm('¿Reiniciar todos los votos y nombres añadidos en el servidor?')) return;
+  const res = await pushAction({ action: 'reset' });
+  if (!res.ok) {
+    stateCache = { custom: [], votes: {} };
+    syncLocalCache();
+  }
   updateRankingTabLabel();
-  await pushAction({ action: 'reset' });
   goHome();
 }
 
@@ -773,7 +820,7 @@ document.addEventListener('keydown', e => {
   const deck = getDeck();
   const item = deck[deckIndex];
   if (!item) return;
-  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+  if (['1', '2', '3', '4'].includes(e.key)) {
     rateAndAdvance(item.id, Number(e.key));
   } else if (e.key === 'ArrowRight') {
     nextCard();
